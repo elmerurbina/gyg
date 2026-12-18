@@ -83,7 +83,9 @@ public sealed class ConfiguracionVista : Vista
         (_frecuencia.SelectedItem, _auto.Checked) = (n.PlanillaFrecuencia, n.PlanillaAutomatica);
         (_inss.Value, _patMenor.Value, _patMayor.Value, _inatec.Value) = (n.InssLaboral, n.InssPatronalMenor, n.InssPatronalMayor, n.Inatec);
         PonerLogo(n.Logo);
-        _tramos.DataSource = Db.Tabla("SELECT desde, impuesto_base, porcentaje FROM tramo_ir ORDER BY desde");
+        var tramos = Db.Tabla("SELECT desde, impuesto_base, porcentaje FROM tramo_ir ORDER BY desde");
+        tramos.AcceptChanges();     // así GetChanges solo devuelve lo que edite el usuario
+        _tramos.DataSource = tramos;
     }
 
     private void PonerLogo(byte[]? datos)

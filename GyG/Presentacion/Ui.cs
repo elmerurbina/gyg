@@ -426,8 +426,13 @@ public class DialogoEdicion : Form
     {
         var maximo = Screen.FromControl(this).WorkingArea.Height - Ui.Px(60);
         ClientSize = new Size(_ancho, Math.Min(_campos.GetPreferredSize(new Size(_ancho, 0)).Height + Botones.Height + Ui.Px(6), maximo));
-        if (Owner is not null) CenterToParent(); else CenterToScreen();
         base.OnLoad(e);
+        // Posición explícita: sin ventana dueña visible, CenterParent usa la ventana anterior, que ya se ocultó.
+        var marco = Owner is { Visible: true } ? Owner.Bounds : Screen.PrimaryScreen!.WorkingArea;
+        StartPosition = FormStartPosition.Manual;
+        var area = Screen.FromRectangle(marco).WorkingArea;
+        Location = new Point(Math.Clamp(marco.X + (marco.Width - Width) / 2, area.Left, Math.Max(area.Left, area.Right - Width)),
+            Math.Clamp(marco.Y + (marco.Height - Height) / 2, area.Top, Math.Max(area.Top, area.Bottom - Height)));
     }
 
     public bool Mostrar(IWin32Window? dueno)
