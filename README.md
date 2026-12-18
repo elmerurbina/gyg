@@ -2,6 +2,8 @@
 
 Sistema de escritorio (Windows, .NET 10) para administrar un negocio: ventas, inventario, costos, empleados, planilla y contabilidad. Desarrollado por CodeTree.
 
+**Documentación completa:** [docs](docs/README.md)
+
 | Módulo | Qué hace |
 |---|---|
 | Ventas, Facturas, Proformas | Punto de venta de contado o a crédito, reimpresión en PDF, cobro de créditos |
