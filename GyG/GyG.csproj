@@ -1,82 +1,38 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <OutputType>WinExe</OutputType>
-        <TargetFramework>net8.0-windows</TargetFramework>
-        <Nullable>enable</Nullable>
-        <UseWindowsForms>true</UseWindowsForms>
-        <ImplicitUsings>enable</ImplicitUsings>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NegocioPlus</AssemblyName>
+    <RootNamespace>GyG</RootNamespace>
+    <Product>Negocio+</Product>
+    <AssemblyTitle>Negocio+</AssemblyTitle>
+    <Company>CodeTree</Company>
+    <Version>2.0.0</Version>
+    <ApplicationIcon>Resources\negocioplus.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <!-- AForge (cámara) solo publica ensamblados de .NET Framework; funcionan en Windows. -->
+    <NoWarn>$(NoWarn);NU1701;WFO1000</NoWarn>
+  </PropertyGroup>
 
-    <ItemGroup>
-      <Compile Update="Presentacion\MainForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\LoginForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\InventarioForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\VentasForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\ProformaForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\PedidosForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\ContabilidadForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\GraficosForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\ControlesPersonalizadosForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\Controles\HeaderControl.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\Controles\SidebarControl.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\LectorCodigoForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\GestionCategoriasForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\ClienteForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\HistorialFacturasForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\AgregarForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-      <Compile Update="Presentacion\ProveedoresForm.cs">
-        <SubType>Form</SubType>
-      </Compile>
-    </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="Resources\logo_claro.png" LogicalName="logo_claro.png" />
+    <EmbeddedResource Include="Resources\icono.png" LogicalName="icono.png" />
+    <EmbeddedResource Include="Resources\negocioplus.ico" LogicalName="negocioplus.ico" />
+    <InternalsVisibleTo Include="GyG.Tests" />
+  </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="PDF\" />
-      <Folder Include="Resources\" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="AForge" Version="2.2.5" />
-      <PackageReference Include="AForge.Video" Version="2.2.5" />
-      <PackageReference Include="AForge.Video.DirectShow" Version="2.2.5" />
-      <PackageReference Include="HIC.System.Windows.Forms.DataVisualization" Version="1.0.1" />
-      <PackageReference Include="iTextSharp" Version="5.5.13.4" />
-      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-      <PackageReference Include="Npgsql" Version="9.0.3" />
-      <PackageReference Include="ZXing.Net" Version="0.16.10" />
-      <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.13" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AForge.Video.DirectShow" Version="2.2.5" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Npgsql" Version="9.0.3" />
+    <!-- Versión fija: 6.2.4 es MIT; desde la 6.5 la licencia es AGPL y exige una clave comercial. -->
+    <PackageReference Include="PDFsharp-MigraDoc-GDI" Version="[6.2.4]" />
+    <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.17" />
+  </ItemGroup>
 
 </Project>

@@ -1,0 +1,53 @@
+# Negocio+ | Servidor de base de datos en el equipo del cliente.
+# Se instala con instalar.ps1 (genera .env con claves aleatorias).
+name: negocioplus
+
+x-postgres: &postgres
+  image: postgres:18-alpine
+  restart: unless-stopped
+  environment: &entorno
+    TZ: America/Managua
+    PGHOST: /var/run/postgresql
+    PGUSER: postgres
+    POSTGRES_PASSWORD: ${CLAVE_SUPERUSUARIO:?Ejecute instalar.ps1}
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  db:
+    <<: *postgres
+    # Solo este equipo, salvo que se configure DIRECCION para la red local.
+    ports: ["${DIRECCION:-127.0.0.1}:${PUERTO:-5440}:5432"]
+    volumes: [datos:/var/lib/postgresql, socket:/var/run/postgresql, "../comun:/negocioplus:ro"]
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Crea la base y aplica las migraciones pendientes en cada arranque.
+  preparar:
+    <<: *postgres
+    restart: "no"
+    user: postgres
+    environment:
+      <<: *entorno
+      CLAVE_APP: ${CLAVE_APP:?Ejecute instalar.ps1}
+    entrypoint: [sh, /negocioplus/scripts/provisionar.sh, negocioplus]
+    volumes: [socket:/var/run/postgresql, "../comun:/negocioplus:ro"]
+    depends_on: { db: { condition: service_healthy } }
+
+  respaldos:
+    <<: *postgres
+    user: postgres
+    environment:
+      <<: *entorno
+      RESPALDO_CADA_HORAS: ${RESPALDO_CADA_HORAS:-12}
+      RESPALDO_DIAS: ${RESPALDO_DIAS:-14}
+      RESPALDO_MESES: ${RESPALDO_MESES:-12}
+    entrypoint: [sh, /negocioplus/scripts/respaldar.sh, ciclo]
+    volumes: [socket:/var/run/postgresql, "../comun:/negocioplus:ro", "${CARPETA_RESPALDOS:-./respaldos}:/respaldos"]
+    depends_on: { preparar: { condition: service_completed_successfully } }
+
+volumes:
+  datos:
+  socket:

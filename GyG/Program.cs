@@ -1,35 +1,69 @@
-using System.Globalization;
-using System.Threading;
+using GyG.Datos;
+using GyG.Negocio;
 using GyG.Presentacion;
+using GyG.Utils;
 
 namespace GyG;
 
-static class Program
+internal static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
-    static void Main()
+    private static void Main()
     {
-        // Set the culture to Nicaraguan Spanish
-        CultureInfo nicaraguaCulture = new CultureInfo("es-NI");
-        
-        // Configure currency settings for Nicaraguan Córdoba (NIO)
-        nicaraguaCulture.NumberFormat.CurrencySymbol = "C$";
-        nicaraguaCulture.NumberFormat.CurrencyPositivePattern = 0;  // C$1.23
-        nicaraguaCulture.NumberFormat.CurrencyNegativePattern = 0;   // (C$1.23) for negative
-        nicaraguaCulture.NumberFormat.CurrencyDecimalDigits = 2;
-        nicaraguaCulture.NumberFormat.CurrencyDecimalSeparator = ".";
-        nicaraguaCulture.NumberFormat.CurrencyGroupSeparator = ",";
-        
-        // Apply the culture to the current thread
-        Thread.CurrentThread.CurrentCulture = nicaraguaCulture;
-        Thread.CurrentThread.CurrentUICulture = nicaraguaCulture;
-        
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new LoginForm());
+        Formato.Configurar();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => Ui.Aviso(Ui.MensajeDe(e.Exception));
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception x) Ui.Registrar(x); };
+
+        while (Conectar() && Configurar())
+        {
+            using (var login = new LoginForm())
+            {
+                var r = login.ShowDialog();
+                if (r == DialogResult.Retry)            // pidió cambiar la conexión
+                {
+                    new ConexionForm().Mostrar(null);
+                    continue;
+                }
+                if (r != DialogResult.OK) return;
+            }
+            if (Sesion.DebeCambiarClave && !new CambiarClaveForm(obligatorio: true).Mostrar(null))
+            {
+                Sesion.Cerrar();
+                continue;
+            }
+            using var principal = new MainForm();
+            Application.Run(principal);
+            Sesion.Cerrar();
+            if (!principal.VolverAlLogin) return;
+        }
+    }
+
+    /// <summary>Se asegura de tener un servidor al que conectarse; si no, abre la pantalla de conexión.</summary>
+    private static bool Conectar()
+    {
+        string? problema = null;
+        while (true)
+        {
+            if (ConfiguracionConexion.Cargar() is { } c)
+            {
+                try
+                {
+                    Conexion.Configurar(c);
+                    Conexion.Verificar();
+                    return true;
+                }
+                catch (Exception e) { problema = Ui.MensajeDe(e); }
+            }
+            if (!new ConexionForm(problema).Mostrar(null)) return false;
+        }
+    }
+
+    private static bool Configurar()
+    {
+        var listo = false;
+        if (!Ui.Intentar(() => { Marca.Recargar(); listo = !UsuariosDAO.RequiereConfiguracion(); })) return false;
+        return listo || new ConfiguracionInicialForm().Mostrar(null);
     }
 }

@@ -1,0 +1,69 @@
+# Negocio+ | Servidor en la nube de CodeTree: una base de datos y un usuario por negocio.
+name: negocioplus-nube
+
+x-postgres: &postgres
+  build: .
+  image: negocioplus-postgres:18
+  restart: unless-stopped
+  environment: &entorno
+    TZ: America/Managua
+    PGHOST: /var/run/postgresql
+    PGUSER: postgres
+    POSTGRES_PASSWORD: ${CLAVE_SUPERUSUARIO:?Defina CLAVE_SUPERUSUARIO en .env}
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+services:
+  # Autoridad certificadora propia y certificado TLS del servidor (se renueva al reiniciar si está por vencer).
+  certificados:
+    <<: *postgres
+    restart: "no"
+    user: root
+    environment:
+      DOMINIO: ${DOMINIO:?Defina DOMINIO en .env}
+    entrypoint: [sh, /negocioplus-nube/certificados.sh]
+    volumes: [ca:/ca, certs:/certs, ".:/negocioplus-nube:ro"]
+    network_mode: none
+
+  db:
+    <<: *postgres
+    ports: ["${PUERTO:-5432}:5432"]
+    command:
+      - postgres
+      - -cssl=on
+      - -cssl_cert_file=/certs/servidor.crt
+      - -cssl_key_file=/certs/servidor.key
+      - -cssl_min_protocol_version=TLSv1.2
+      - -chba_file=/negocioplus-nube/pg_hba.conf
+      - -cmax_connections=${CONEXIONES_MAXIMAS:-400}
+      - -clog_connections=on
+    volumes:
+      - datos:/var/lib/postgresql
+      - socket:/var/run/postgresql
+      - certs:/certs:ro
+      - ../comun:/negocioplus:ro
+      - .:/negocioplus-nube:ro
+    depends_on: { certificados: { condition: service_completed_successfully } }
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  respaldos:
+    <<: *postgres
+    user: postgres
+    environment:
+      <<: *entorno
+      RESPALDO_CADA_HORAS: ${RESPALDO_CADA_HORAS:-6}
+      RESPALDO_DIAS: ${RESPALDO_DIAS:-30}
+      RESPALDO_MESES: ${RESPALDO_MESES:-12}
+    entrypoint: [sh, /negocioplus/scripts/respaldar.sh, ciclo]
+    volumes: [socket:/var/run/postgresql, "../comun:/negocioplus:ro", respaldos:/respaldos]
+    depends_on: { db: { condition: service_healthy } }
+
+volumes:
+  datos:
+  socket:
+  ca:
+  certs:
+  respaldos:

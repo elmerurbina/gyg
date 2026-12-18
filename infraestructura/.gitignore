@@ -1,0 +1,4 @@
+.env
+conexion-local.json
+conexiones/
+respaldos/
