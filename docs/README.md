@@ -12,7 +12,7 @@ Negocio+ administra ventas, inventario, costos, empleados, planilla y contabilid
 |---|---|
 | Dueño o administrador de un negocio | [Primeros pasos](06-primeros-pasos.md) |
 | Cajero, bodeguero o contador | [Guía de módulos](10-guia-de-modulos.md) |
-| Quien instala en el equipo del cliente | [Instalación local](04-instalacion-local.md) |
+| Quien instala en el equipo del cliente | [Instalación en el equipo del cliente](12-instalacion-en-cliente.md) |
 | Quien administra el servidor de CodeTree | [Servidor en la nube](05-instalacion-nube.md) |
 | Desarrollador | [Arquitectura](01-arquitectura.md) y [Desarrollo](09-desarrollo.md) |
 
@@ -30,6 +30,8 @@ Negocio+ administra ventas, inventario, costos, empleados, planilla y contabilid
 5. [Servidor en la nube, paso a paso](05-instalacion-nube.md)
 6. [Primeros pasos](06-primeros-pasos.md): de cero a la primera venta
 7. [Respaldos y mantenimiento](07-respaldos-y-mantenimiento.md)
+
+Guía para la visita al cliente: [Instalación en el equipo del cliente](12-instalacion-en-cliente.md), con Docker o con pgAdmin.
 
 **Consulta**
 

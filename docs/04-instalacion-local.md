@@ -4,6 +4,8 @@
 
 Para negocios que guardan sus datos en su propio equipo. Al terminar tendrá la base de datos encendida, los respaldos automáticos activos y Negocio+ abierto.
 
+¿Va a instalarlo donde un cliente, con respaldos en Drive o sin Docker? Use la [guía completa](12-instalacion-en-cliente.md).
+
 ## Antes de empezar
 
 - Windows 10 u 11 de 64 bits. Para Docker Desktop se recomiendan 8 GB de memoria o más.

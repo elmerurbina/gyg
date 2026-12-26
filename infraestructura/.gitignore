@@ -2,3 +2,4 @@
 conexion-local.json
 conexiones/
 respaldos/
+pgadmin/*.sql
